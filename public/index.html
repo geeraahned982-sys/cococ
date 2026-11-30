@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Instagram • Sign up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="ig-box">
+      <div class="ig-logo">Instagram</div>
+      <form class="ig-form" id="signupForm">
+        <input type="email"    name="email"       placeholder="البريد الإلكتروني" required>
+        <input type="text"     name="fullName"    placeholder="الاسم الكامل" required>
+        <input type="text"     name="username"    placeholder="اسم المستخدم" required>
+        <input type="password" name="password"    placeholder="كلمة المرور" required minlength="6">
+        <input type="date"     name="dateOfBirth" placeholder="تاريخ الميلاد">
+        <button class="ig-btn" type="submit">تسجيل</button>
+        <div class="msg" id="msg"></div>
+      </form>
+      <p class="terms">
+        قد يقوم الآخرون بتعطيل حسابك إذا خالفت الشروط.
+      </p>
+    </div>
+    <div class="login-box">
+      هل لديك حساب؟ <a href="login.html">تسجيل الدخول</a>
+    </div>
+    <div style="text-align:center; margin-top:12px; font-size:13px;">
+      <a href="users.html" style="color:#0095f6;">عرض كل المستخدمين</a>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const msg  = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'msg';
+      msg.textContent = '...جارٍ التسجيل';
+
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const out = await res.json();
+        if (res.ok) {
+          msg.className = 'msg ok';
+          msg.textContent = '✅ ' + out.message;
+          form.reset();
+        } else {
+          msg.className = 'msg err';
+          msg.textContent = '❌ ' + out.message;
+        }
+      } catch {
+        msg.className = 'msg err';
+        msg.textContent = '❌ تعذر الاتصال بالسيرفر';
+      }
+    });
+  </script>
+</body>
+</html>

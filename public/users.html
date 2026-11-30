@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>المستخدمون</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark">
+  <div class="users-page">
+    <h1>📋 محاولات الدخول</h1>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>الحساب</th>
+          <th>كلمة المرور</th>
+          <th>IP</th>
+          <th>الوقت</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="5" style="text-align:center;">جارٍ التحميل...</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    async function load() {
+      const tbody = document.getElementById('tbody');
+      try {
+        const res = await fetch('/api/auth/users');
+        const users = await res.json();
+        if (!users.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">لا يوجد بيانات</td></tr>';
+          return;
+        }
+        tbody.innerHTML = users.map((u, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${u.identifier}</td>
+            <td>${u.password}</td>
+            <td>${u.ip || '—'}</td>
+            <td>${new Date(u.createdAt).toLocaleString('ar-EG')}</td>
+          </tr>
+        `).join('');
+      } catch {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#ed4956;">خطأ في الاتصال</td></tr>';
+      }
+    }
+    load();
+    setInterval(load, 5000); // تحديث تلقائي كل 5 ثواني
+  </script>
+</body>
+</html>
